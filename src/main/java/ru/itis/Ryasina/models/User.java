@@ -5,7 +5,8 @@ public class User {
     private int id;
     private String nickname;
     private String login;
-    private String password;
+    private String passwordHash;
+    private String salt;
     private String role;
     private String avatar;
     private String profileDescription;
@@ -13,12 +14,12 @@ public class User {
 
     public User() {}
 
-
-    public User(int id, String name, String login, String password, String role, String avatar, String profileDescription, LocalDateTime registrationDate) {
+    public User(int id, String nickname, String login, String passwordHash, String salt, String role, String avatar, String profileDescription, LocalDateTime registrationDate) {
         this.id = id;
-        this.nickname = name;
+        this.nickname = nickname;
         this.login = login;
-        this.password = password;
+        this.passwordHash = passwordHash;
+        this.salt = salt;
         this.role = role;
         this.avatar = avatar;
         this.profileDescription = profileDescription;
@@ -41,8 +42,8 @@ public class User {
         return role;
     }
 
-    public String getPassword() {
-        return password;
+    public String getPasswordHash() {
+        return passwordHash;
     }
 
     public String getLogin() {
@@ -69,8 +70,8 @@ public class User {
         this.login = login;
     }
 
-    public void setPassword(String password) {
-        this.password = password;
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public void setRole(String role) {
@@ -88,4 +89,14 @@ public class User {
     public void setRegistrationDate(LocalDateTime registrationDate) {
         this.registrationDate = registrationDate;
     }
+
+
+    public String getSalt() {
+        return salt;
+    }
+
+    public void setSalt(String salt) {
+        this.salt = salt;
+    }
+
 }

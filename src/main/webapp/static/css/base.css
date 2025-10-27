@@ -1,0 +1,59 @@
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    color: #fff;
+}
+
+
+.header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background-color: #0c0f40;
+    color: #fff;
+    box-sizing: border-box;
+}
+
+.header .logo {
+    font-family: 'Orbitron', sans-serif;
+    display: flex;
+    align-items: center;
+}
+
+.header .logo img {
+    width: 32px;
+    height: 32px;
+    margin-right: 10px;
+}
+
+.header .logo h1 {
+    font-family: 'Orbitron', sans-serif;
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
+}
+
+
+footer {
+    background-color: #392973;
+    color: #6c6874;
+    font-size: 14px;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+.error {
+    color: #e0b3ff;
+    font-size: 13px;
+    margin-top: 10px;
+    font-family: 'Inter', sans-serif;
+}
+

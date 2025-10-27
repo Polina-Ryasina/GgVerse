@@ -2,10 +2,11 @@ package ru.itis.Ryasina.repositories.interfaces;
 
 import ru.itis.Ryasina.models.Review;
 
+import java.sql.SQLException;
 import java.util.List;
 
 public interface ReviewRepo extends Repo<Review> {
-    void updateReview(Review review);
-    List<Review> getReviewsByGameId(int gameId);
-    List<Review> getReviewsByUserId(int userId);
+    void updateReview(Review review) throws SQLException;
+    List<Review> getReviewsByGameId(int gameId) throws SQLException;
+    List<Review> getReviewsByUserId(int userId) throws SQLException;
 }

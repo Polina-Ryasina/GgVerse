@@ -5,6 +5,8 @@ import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import ru.itis.Ryasina.repositories.interfaces.*;
 import ru.itis.Ryasina.repositories.jdbc.*;
+import ru.itis.Ryasina.services.impl.UserServiceImpl;
+import ru.itis.Ryasina.services.interfaces.UserService;
 import ru.itis.Ryasina.util.ConnectionPool;
 
 import java.io.IOException;
@@ -26,6 +28,7 @@ public class InitListener implements ServletContextListener {
                     throw new RuntimeException("Файл application.properties не найден");
                 }
                 prop.load(input);
+                System.out.println(prop);
             }
 
 
@@ -34,12 +37,14 @@ public class InitListener implements ServletContextListener {
                     prop.getProperty("user"),
                     prop.getProperty("password")
             );
-
+            GenreRepo genreRepo = new JdbcGenreRepo(pool);
             UserRepo userRepo = new JdbcUserRepo(pool);
             GameRepo gameRepo = new JdbcGameRepo(pool);
             ReviewRepo reviewRepo = new JdbcReviewRepo(pool);
             FavouriteRepo favouriteRepo = new JdbcFavouriteRepo(pool);
-            GenreRepo genreRepo = new JdbcGenreRepo(pool);
+            UserService userService = new UserServiceImpl(userRepo);
+            sce.getServletContext().setAttribute("userService", userService);
+
 
         } catch (SQLException | IOException e) {
             throw new RuntimeException(e);
