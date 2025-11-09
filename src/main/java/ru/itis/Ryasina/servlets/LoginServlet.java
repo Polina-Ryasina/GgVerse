@@ -47,7 +47,7 @@ public class LoginServlet extends HttpServlet {
             User user = userService.login(login, password);
             HttpSession session = req.getSession();
             session.setAttribute("user", user);
-            resp.sendRedirect(req.getContextPath() + "/profile");
+            resp.sendRedirect(req.getContextPath() + "/main");
 
         } catch (IllegalArgumentException e) {
             req.setAttribute("error", e.getMessage());

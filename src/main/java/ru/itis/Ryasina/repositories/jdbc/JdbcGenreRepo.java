@@ -37,6 +37,10 @@ public class JdbcGenreRepo implements GenreRepo {
         SELECT * FROM ggverse_db.genres ORDER BY name ASC;
     """;
 
+    private static final String FIND_BY_NAME_QUERY = """
+    SELECT * FROM ggverse_db.genres WHERE name = ?;
+""";
+
     public JdbcGenreRepo(final ConnectionPool pool) throws SQLException {
         this.pool = pool;
         Connection connection = pool.getConnection();
@@ -98,6 +102,22 @@ public class JdbcGenreRepo implements GenreRepo {
             pool.releaseConnection(connection);
         }
         return genres;
+    }
+
+    @Override
+    public Genre findByName(String name) throws SQLException {
+        Connection connection = pool.getConnection();
+        Genre genre = null;
+        try (PreparedStatement statement = connection.prepareStatement(FIND_BY_NAME_QUERY)) {
+            statement.setString(1, name);
+            ResultSet resultSet = statement.executeQuery();
+            if (resultSet.next()) {
+                genre = getGenreFromRow(resultSet);
+            }
+        } finally {
+            pool.releaseConnection(connection);
+        }
+        return genre;
     }
 
     private Genre getGenreFromRow(ResultSet resultSet) throws SQLException {

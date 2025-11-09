@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface GenreRepo extends Repo<Genre> {
     List<Genre> getAllGenres() throws SQLException;
+    Genre findByName(String name) throws SQLException;
 }

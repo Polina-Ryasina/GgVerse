@@ -10,7 +10,9 @@
 
 <form action="login" method="post">
     <input type="email" name="email" placeholder="Email" required />
+    <div class="password-wrapper">
     <input type="password" name="password" class="password-field" placeholder="Пароль" required />
+    </div>
     <input type="submit" value="Войти"/>
 </form>
 

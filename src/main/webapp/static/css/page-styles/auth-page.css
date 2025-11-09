@@ -1,5 +1,5 @@
 body {
-    background-color: #2c2c3e;
+    background-color: #392973;
 }
 
 main {
@@ -123,4 +123,9 @@ a:hover {
 
 .password-wrapper button:hover {
     background-color: #310062;
+}
+
+.main-container h2,
+.main-container .form-footer {
+    color: #ffffff;
 }

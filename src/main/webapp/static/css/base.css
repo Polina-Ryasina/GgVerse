@@ -4,7 +4,6 @@ body {
     flex-direction: column;
     min-height: 100vh;
     margin: 0;
-    color: #fff;
 }
 
 
@@ -38,17 +37,15 @@ body {
     line-height: 32px;
 }
 
-
 footer {
-    background-color: #392973;
-    color: #6c6874;
+    background: inherit;
+    color: #736f7c;
     font-size: 14px;
     height: 50px;
     display: flex;
     justify-content: center;
     align-items: center;
 }
-
 
 .error {
     color: #e0b3ff;
