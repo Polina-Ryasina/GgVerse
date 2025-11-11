@@ -2,7 +2,7 @@
     background-color: #1e1b3c;
     border-radius: 12px;
     overflow: hidden;
-    width: 220px;
+    width: 260px;
     margin: 15px;
     box-shadow: 0 6px 15px rgba(0, 0, 0, 0.6);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -39,7 +39,7 @@
 
 .game-rating {
     font-size: 14px;
-    color: #ffd700; /* Золотой цвет звезд */
+    color: #ffd700;
 }
 
 .fav-btn {
@@ -65,14 +65,10 @@
     background-color: #310062;
 }
 
-
-@media (max-width: 480px) {
-    .game-card {
-        width: 45%;
-        margin: 10px 2.5%;
-    }
-
-    .game-cover {
-        height: 200px;
-    }
+.game-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
 }
+
+

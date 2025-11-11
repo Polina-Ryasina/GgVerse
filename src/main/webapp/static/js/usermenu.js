@@ -1,15 +1,18 @@
-document.addEventListener("DOMContentLoaded", function() {
-    const toggle = document.getElementById("avatar-toggle");
-    const dropdown = document.getElementById("menu-dropdown");
+document.addEventListener("DOMContentLoaded", () => {
+    const toggle = document.querySelector(".usermenu-toggle");
+    const dropdown = document.querySelector(".usermenu-dropdown");
+    const usermenu = document.querySelector(".usermenu");
 
-    toggle.addEventListener("click", function(event) {
-        event.preventDefault();
-        dropdown.classList.toggle("hidden");
+    toggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dropdown.style.display = dropdown.style.display === "flex" ? "none" : "flex";
+        usermenu.classList.toggle("open");
     });
 
-    document.addEventListener("click", function(event) {
-        if (!toggle.contains(event.target) && !dropdown.contains(event.target)) {
-            dropdown.classList.add("hidden");
+    document.addEventListener("click", (e) => {
+        if (!usermenu.contains(e.target)) {
+            dropdown.style.display = "none";
+            usermenu.classList.remove("open");
         }
     });
 });

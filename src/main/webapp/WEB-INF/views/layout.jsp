@@ -5,30 +5,30 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title><c:out value="${pageTitle}" /></title>
-    <c:set var="pageCss" value="${fn:split('main-page.css,game-card.css,fragments/searchbar.css,fragments/sidebar.css,fragments/usermenu.css', ',')}" />
+    <head>
+        <meta charset="UTF-8">
+        <title><c:out value="${pageTitle}" /></title>
 
-    <link rel="stylesheet" href="<c:url value='/static/css/base.css?v=1' />">
-    <c:forEach var="cssFile" items="${pageCss}">
-        <link rel="stylesheet" href="<c:url value='/static/css/${cssFile}?v=1' />">
-    </c:forEach>
-</head>
-<body>
-<header>
-    <t:header/>
-</header>
+        <link rel="stylesheet" href="<c:url value='/static/css/base.css?v=1' />">
+        <c:forEach var="cssFile" items="${pageCss}">
+            <link rel="stylesheet" href="<c:url value='/static/css/${cssFile}?v=1' />">
+        </c:forEach>
+    </head>
 
-<main>
-    <div class="main-container">
-        <jsp:include page="${body}" />
+    <body data-context-path="${pageContext.request.contextPath}">
+        <header>
+            <t:header/>
+        </header>
 
-    </div>
-</main>
+        <main>
+            <div class="main-container">
+                <jsp:include page="${body}" />
 
-<footer>
-    <t:footer/>
-</footer>
-</body>
+            </div>
+        </main>
+
+        <footer>
+            <t:footer/>
+        </footer>
+    </body>
 </html>

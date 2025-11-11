@@ -80,6 +80,24 @@ public class JdbcGameRepo implements GameRepo {
     SELECT COUNT(*) FROM ggverse_db.games;
 """;
 
+    private static final String SEARCH_PAGED_GAMES_QUERY = """
+    SELECT * FROM ggverse_db.games
+    WHERE LOWER(title) LIKE LOWER(?)
+    ORDER BY release_date DESC
+    LIMIT ? OFFSET ?;
+""";
+
+    private static final String COUNT_SEARCH_GAMES_QUERY = """
+    SELECT COUNT(*) FROM ggverse_db.games
+    WHERE LOWER(title) LIKE LOWER(?);
+""";
+
+    private static final String BASE_SELECT_GAMES_QUERY = "SELECT g.* FROM ggverse_db.games g";
+    private static final String JOIN_GENRE_PART = """
+    JOIN ggverse_db.game_genre gg ON g.id = gg.game_id
+    JOIN ggverse_db.genres ge ON ge.id = gg.genre_id
+""";
+
     public JdbcGameRepo(final ConnectionPool pool) throws SQLException {
         this.pool = pool;
         Connection connection = pool.getConnection();
@@ -171,10 +189,10 @@ public class JdbcGameRepo implements GameRepo {
     @Override
     public void addGenreToGame(int gameId, int genreId) throws SQLException {
         Connection connection = pool.getConnection();
-        try (PreparedStatement ps = connection.prepareStatement(INSERT_GAME_GENRE_QUERY)) {
-            ps.setInt(1, gameId);
-            ps.setInt(2, genreId);
-            ps.executeUpdate();
+        try (PreparedStatement statement = connection.prepareStatement(INSERT_GAME_GENRE_QUERY)) {
+            statement.setInt(1, gameId);
+            statement.setInt(2, genreId);
+            statement.executeUpdate();
         } finally {
             pool.releaseConnection(connection);
         }
@@ -183,11 +201,11 @@ public class JdbcGameRepo implements GameRepo {
     public List<Genre> getGenresByGameId(int gameId) throws SQLException {
         List<Genre> genres = new ArrayList<>();
         Connection connection = pool.getConnection();
-        try (PreparedStatement ps = connection.prepareStatement(SELECT_GENRES_BY_GAME_QUERY)) {
-            ps.setInt(1, gameId);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                genres.add(new Genre(rs.getInt("id"), rs.getString("name")));
+        try (PreparedStatement statement = connection.prepareStatement(SELECT_GENRES_BY_GAME_QUERY)) {
+            statement.setInt(1, gameId);
+            ResultSet resultSet = statement.executeQuery();
+            while (resultSet.next()) {
+                genres.add(new Genre(resultSet.getInt("id"), resultSet.getString("name")));
             }
         } finally {
             pool.releaseConnection(connection);
@@ -216,14 +234,138 @@ public class JdbcGameRepo implements GameRepo {
     public int getTotalGamesCount() throws SQLException {
         Connection connection = pool.getConnection();
         try (PreparedStatement statement = connection.prepareStatement(COUNT_GAMES_QUERY);
-             ResultSet rs = statement.executeQuery()) {
-            if (rs.next()) {
-                return rs.getInt(1);
+             ResultSet resultSet = statement.executeQuery()) {
+            if (resultSet.next()) {
+                return resultSet.getInt(1);
             }
         } finally {
             pool.releaseConnection(connection);
         }
         return 0;
+    }
+
+    @Override
+    public List<Game> searchGamesPaged(String query, int limit, int offset) throws SQLException {
+        List<Game> games = new ArrayList<>();
+        Connection connection = pool.getConnection();
+        try (PreparedStatement statement = connection.prepareStatement(SEARCH_PAGED_GAMES_QUERY)) {
+            statement.setString(1, "%" + query + "%");
+            statement.setInt(2, limit);
+            statement.setInt(3, offset);
+            ResultSet resultSet = statement.executeQuery();
+            while (resultSet.next()) games.add(getGameFromRow(resultSet));
+        } finally {
+            pool.releaseConnection(connection);
+        }
+        return games;
+    }
+    @Override
+    public int countSearchGames(String query) throws SQLException {
+        Connection connection = pool.getConnection();
+        try (PreparedStatement statement = connection.prepareStatement(COUNT_SEARCH_GAMES_QUERY)) {
+            statement.setString(1, "%" + query + "%");
+            ResultSet resultSet = statement.executeQuery();
+            if (resultSet.next()) return resultSet.getInt(1);
+        } finally {
+            pool.releaseConnection(connection);
+        }
+        return 0;
+    }
+
+    @Override
+    public List<Game> filterGamesPaged(List<String> genres, String releaseDateSort, String ratingSort, int limit, int offset) throws SQLException {
+        List<Game> games = new ArrayList<>();
+        Connection connection = pool.getConnection();
+
+        try {
+            StringBuilder sql = new StringBuilder(BASE_SELECT_GAMES_QUERY);
+            List<Object> params = new ArrayList<>();
+            boolean whereAdded = false;
+
+            if (genres != null && !genres.isEmpty()) {
+                sql.append(JOIN_GENRE_PART)
+                        .append(" WHERE ge.name IN (")
+                        .append(String.join(",", genres.stream().map(g -> "?").toList()))
+                        .append(") GROUP BY g.id");
+                params.addAll(genres);
+                whereAdded = true;
+            }
+
+            boolean needComma = false;
+            if ((releaseDateSort != null && !releaseDateSort.isBlank()) || (ratingSort != null && !ratingSort.isBlank())) {
+                sql.append(" ORDER BY ");
+
+                if (releaseDateSort != null && !releaseDateSort.isBlank()) {
+                    sql.append("g.release_date ").append(releaseDateSort.equalsIgnoreCase("oldest") ? "ASC" : "DESC");
+                    needComma = true;
+                }
+
+                if (ratingSort != null && !ratingSort.isBlank()) {
+                    if (needComma) sql.append(", ");
+                    sql.append("g.rating ").append(ratingSort.equalsIgnoreCase("asc") ? "ASC" : "DESC");
+                }
+            } else if (!whereAdded) {
+                sql.append(" ORDER BY g.release_date DESC");
+            }
+
+            sql.append(" LIMIT ? OFFSET ?");
+            params.add(limit);
+            params.add(offset);
+
+            try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+                for (int i = 0; i < params.size(); i++) {
+                    Object param = params.get(i);
+                    if (param instanceof Integer) {
+                        statement.setInt(i + 1, (Integer) param);
+                    } else {
+                        statement.setString(i + 1, param.toString());
+                    }
+                }
+
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                        games.add(getGameFromRow(resultSet));
+                    }
+                }
+            }
+        } finally {
+            pool.releaseConnection(connection);
+        }
+        return games;
+    }
+
+    @Override
+    public int countFilteredGames(List<String> genres, String releaseDateSort, String ratingSort) throws SQLException {
+        Connection connection = pool.getConnection();
+        int count = 0;
+
+        try {
+            StringBuilder sql = new StringBuilder("SELECT COUNT(DISTINCT g.id) FROM ggverse_db.games g");
+            List<Object> params = new ArrayList<>();
+
+            if (genres != null && !genres.isEmpty()) {
+                sql.append(JOIN_GENRE_PART)
+                        .append(" WHERE ge.name IN (")
+                        .append(String.join(",", genres.stream().map(g -> "?").toList()))
+                        .append(")");
+                params.addAll(genres);
+            }
+
+            try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+                for (int i = 0; i < params.size(); i++) {
+                    statement.setString(i + 1, params.get(i).toString());
+                }
+
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    if (resultSet.next()) {
+                        count = resultSet.getInt(1);
+                    }
+                }
+            }
+        } finally {
+            pool.releaseConnection(connection);
+        }
+        return count;
     }
 
 

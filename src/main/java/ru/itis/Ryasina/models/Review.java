@@ -9,6 +9,7 @@ public class Review {
     private String reviewText;
     private LocalDateTime createdAt;
 
+
     public Review() {}
 
     public Review(int id, int userId, int gameId, int rating, String reviewText, LocalDateTime createdAt) {

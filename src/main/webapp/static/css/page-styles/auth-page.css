@@ -55,7 +55,9 @@ main {
 }
 
 .main-container textarea {
-    resize: vertical;
+    resize: none;
+    max-height: 100px;
+    overflow-y: auto;
 }
 
 .main-container input[type="submit"] {
@@ -90,7 +92,7 @@ a:hover {
 .password-wrapper {
     display: flex;
     align-items: stretch;
-    margin-bottom: 15px;
+    margin-bottom: 3px;
 }
 
 .password-wrapper input.password-field {
@@ -128,4 +130,68 @@ a:hover {
 .main-container h2,
 .main-container .form-footer {
     color: #ffffff;
+}
+
+.main-container input[type="file"] {
+    padding: 8px 10px;
+    margin-bottom: 11px;
+    border-radius: 5px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+    background-color: #1a1c5a;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.main-container input[type="file"]:hover {
+    background-color: #2a2c72;
+}
+
+
+.file-upload-wrapper {
+    position: relative;
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.file-upload-wrapper input[type="file"] {
+    opacity: 0;
+    width: 100%;
+    height: 38px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    cursor: pointer;
+}
+
+.file-upload-wrapper .file-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #5a3ddb;
+    color: #ffffff;
+    padding: 8px 10px;
+    border-radius: 5px;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    height: 38px;
+    box-sizing: border-box;
+    transition: background-color 0.3s ease;
+}
+
+.file-upload-wrapper .file-label:hover {
+    background-color: #7b57f0;
+}
+
+.file-upload-wrapper .file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
 }

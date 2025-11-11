@@ -8,23 +8,34 @@
     <div class="error">${error}</div>
 </c:if>
 
-<form action="registration" method="post">
+<form action="registration" method="post" enctype="multipart/form-data">
     <input type="text" name="nickname" placeholder="Введите никнейм" required
            value="${param.nickname != null ? param.nickname : ''}"/>
 
     <input type="email" name="email" placeholder="Введите email" required value="${param.email}"/>
+
     <div class="password-wrapper">
         <input type="password" name="password" class="password-field" placeholder="А сюда пароль" required
                minlength="5"/>
     </div>
+
     <div class="password-wrapper">
         <input type="password" name="passwordRepeat" class="password-field" placeholder="Повторите пароль" required/>
     </div>
-    <input type="text" name="avatar" placeholder="Фото профиля (необязательно)"
-           value="${param.avatar != null ? param.avatar : ''}"/>
 
-    <textarea name="profileDescription" rows="3" maxlength="300"
+    <div class="file-upload-wrapper">
+        <label class="file-label">
+            <span class="file-name">Выберите файл</span>
+            <input type="file" name="avatar" accept="image/*">
+        </label>
+    </div>
+
+    <textarea name="profileDescription"
               placeholder="Описание профиля (необязательно)">${param.profileDescription != null ? param.profileDescription : ''}</textarea>
+
+
+
+
 
     <input type="submit" value="Зарегистрироваться"/>
 </form>

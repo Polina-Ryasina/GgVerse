@@ -1,23 +1,34 @@
 package ru.itis.Ryasina.servlets;
 
+import com.cloudinary.utils.ObjectUtils;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Part;
 import ru.itis.Ryasina.services.interfaces.UserService;
+import ru.itis.Ryasina.util.CloudinaryUtil;
+import ru.itis.Ryasina.util.DefaultAvatarUtil;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.sql.SQLException;
+import java.util.Map;
 
+@MultipartConfig
 @WebServlet(name = "SignUpServlet", urlPatterns = "/registration")
 public class SignUpServlet extends HttpServlet {
+
     private UserService userService;
+    private CloudinaryUtil cloudinaryUtil;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
         this.userService = (UserService) config.getServletContext().getAttribute("userService");
+        this.cloudinaryUtil = (CloudinaryUtil) config.getServletContext().getAttribute("cloudinaryUtil");
     }
 
     @Override
@@ -36,7 +47,6 @@ public class SignUpServlet extends HttpServlet {
         String login = req.getParameter("email");
         String password = req.getParameter("password");
         String passwordRepeat = req.getParameter("passwordRepeat");
-        String avatar = req.getParameter("avatar");
         String profileDescription = req.getParameter("profileDescription");
 
         if (nickname == null || nickname.isBlank() || login == null || login.isBlank() || password == null || password.isBlank() || passwordRepeat == null || passwordRepeat.isBlank()) {
@@ -45,8 +55,22 @@ public class SignUpServlet extends HttpServlet {
             return;
         }
 
+        String avatarUrl = null;
+        Part part = req.getPart("avatar");
+        System.out.println(part == null);
+        if (part != null && part.getSize() > 0) {
+            try (InputStream is = part.getInputStream()) {
+                byte[] imageBytes = new byte[is.available()];
+                int bytesRead = is.read(imageBytes);
+                Map uploadResult = cloudinaryUtil.getInstance().uploader().upload(imageBytes, ObjectUtils.emptyMap());
+                avatarUrl = (String) uploadResult.get("secure_url");
+            }
+        } else {
+            avatarUrl = DefaultAvatarUtil.chooseDefaultAvatar();
+        }
+
         try {
-            userService.registerUser(nickname, login, password, passwordRepeat, avatar, profileDescription);
+            userService.registerUser(nickname, login, password, passwordRepeat, avatarUrl, profileDescription);
             resp.sendRedirect(req.getContextPath() + "/login");
 
         } catch (IllegalArgumentException e) {

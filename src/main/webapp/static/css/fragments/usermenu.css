@@ -1,0 +1,106 @@
+.usermenu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    right: 20px;
+    cursor: pointer;
+    padding: 6px 10px;
+    background-color: #1e1b3c;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: background-color 0.3s ease;
+    z-index: 2000;
+}
+
+.usermenu:hover {
+    background-color: #2b2860;
+
+}
+
+.usermenu img.avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #7a63ff;
+}
+
+.usermenu button {
+    border: none;
+    background: none;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.usermenu.open button {
+    transform: rotate(180deg);
+}
+
+.usermenu-dropdown {
+    position: absolute;
+    top: 45px;
+    right: 0;
+    width: 200px;
+    background-color: #1e1b3c;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    padding: 15px;
+    display: none;
+    flex-direction: column;
+    animation: fadeIn 0.2s ease;
+    z-index: 3000;
+}
+
+.dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.avatar-large {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #7a63ff;
+}
+
+.nickname {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.dropdown-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+.dropdown-links a {
+    color: #ccc;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 8px 14px;
+    transition: color 0.2s ease, transform 0.2s ease;
+    display: inline-block;
+}
+
+.dropdown-links a:hover {
+    color: #7a63ff;
+    transform: translateY(-2px);
+}
+
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}

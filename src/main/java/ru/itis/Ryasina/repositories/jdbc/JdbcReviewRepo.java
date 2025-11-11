@@ -1,5 +1,6 @@
 package ru.itis.Ryasina.repositories.jdbc;
 
+import ru.itis.Ryasina.dto.ReviewWithUser;
 import ru.itis.Ryasina.models.Review;
 import ru.itis.Ryasina.repositories.interfaces.ReviewRepo;
 import ru.itis.Ryasina.util.ConnectionPool;
@@ -12,6 +13,9 @@ import java.util.List;
 public class JdbcReviewRepo implements ReviewRepo {
 
     private final ConnectionPool pool;
+
+
+
 
     private static final String CREATE_REVIEWS_TABLE_QUERY = """
         CREATE TABLE IF NOT EXISTS ggverse_db.reviews (
@@ -48,6 +52,14 @@ public class JdbcReviewRepo implements ReviewRepo {
     private static final String GET_REVIEWS_BY_USER_ID_QUERY = """
         SELECT * FROM ggverse_db.reviews WHERE user_id = ? ORDER BY created_at DESC;
     """;
+
+    private static final String GET_REVIEWS_WITH_USER_BY_GAME_ID_QUERY = """
+    SELECT r.id, r.user_id, u.nickname, r.game_id, r.rating, r.review_text, r.created_at
+    FROM ggverse_db.reviews r
+    JOIN ggverse_db.users u ON r.user_id = u.id
+    WHERE r.game_id = ?
+    ORDER BY r.created_at DESC;
+""";
 
     public JdbcReviewRepo(ConnectionPool pool) throws SQLException {
         this.pool = pool;
@@ -138,6 +150,30 @@ public class JdbcReviewRepo implements ReviewRepo {
             ResultSet resultSet = statement.executeQuery();
             while (resultSet.next()) {
                 reviews.add(getReviewFromRow(resultSet));
+            }
+        } finally {
+            pool.releaseConnection(connection);
+        }
+        return reviews;
+    }
+
+    @Override
+    public List<ReviewWithUser> getReviewsWithUserByGameId(int gameId) throws SQLException {
+        List<ReviewWithUser> reviews = new ArrayList<>();
+        Connection connection = pool.getConnection();
+        try (PreparedStatement statement = connection.prepareStatement(GET_REVIEWS_WITH_USER_BY_GAME_ID_QUERY)) {
+            statement.setInt(1, gameId);
+            ResultSet resultSet = statement.executeQuery();
+            while (resultSet.next()) {
+                int id = resultSet.getInt("id");
+                int userId = resultSet.getInt("user_id");
+                String nickname = resultSet.getString("nickname");
+                int gameIdRow = resultSet.getInt("game_id");
+                int rating = resultSet.getInt("rating");
+                String reviewText = resultSet.getString("review_text");
+                LocalDateTime createdAt = resultSet.getTimestamp("created_at").toLocalDateTime();
+
+                reviews.add(new ReviewWithUser(id, userId, nickname, gameIdRow, rating, reviewText, createdAt));
             }
         } finally {
             pool.releaseConnection(connection);

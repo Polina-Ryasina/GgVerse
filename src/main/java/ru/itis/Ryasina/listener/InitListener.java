@@ -5,12 +5,9 @@ import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import ru.itis.Ryasina.repositories.interfaces.*;
 import ru.itis.Ryasina.repositories.jdbc.*;
-import ru.itis.Ryasina.services.impl.GameImportServiceImpl;
-import ru.itis.Ryasina.services.impl.GameServiceImpl;
-import ru.itis.Ryasina.services.impl.UserServiceImpl;
-import ru.itis.Ryasina.services.interfaces.GameImportService;
-import ru.itis.Ryasina.services.interfaces.GameService;
-import ru.itis.Ryasina.services.interfaces.UserService;
+import ru.itis.Ryasina.services.impl.*;
+import ru.itis.Ryasina.services.interfaces.*;
+import ru.itis.Ryasina.util.CloudinaryUtil;
 import ru.itis.Ryasina.util.ConnectionPool;
 
 import java.io.IOException;
@@ -41,16 +38,28 @@ public class InitListener implements ServletContextListener {
                     prop.getProperty("user"),
                     prop.getProperty("password")
             );
+
+            CloudinaryUtil cloudinaryUtil = new CloudinaryUtil(
+                    prop.getProperty("cloud_name"),
+                    prop.getProperty("api_key"),
+                    prop.getProperty("api_secret")
+            );
+
             GenreRepo genreRepo = new JdbcGenreRepo(pool);
             UserRepo userRepo = new JdbcUserRepo(pool);
             GameRepo gameRepo = new JdbcGameRepo(pool);
             ReviewRepo reviewRepo = new JdbcReviewRepo(pool);
             FavouriteRepo favouriteRepo = new JdbcFavouriteRepo(pool);
             UserService userService = new UserServiceImpl(userRepo);
-            GameService gameService = new GameServiceImpl(gameRepo);
+            GameService gameService = new GameServiceImpl(gameRepo, reviewRepo);
+            ReviewService reviewService = new ReviewServiceImpl(reviewRepo);
+            FavouriteService favouriteService = new FavouriteServiceImpl(favouriteRepo);
 
             sce.getServletContext().setAttribute("userService", userService);
             sce.getServletContext().setAttribute("gameService", gameService);
+            sce.getServletContext().setAttribute("reviewService", reviewService);
+            sce.getServletContext().setAttribute("favouriteService", favouriteService);
+            sce.getServletContext().setAttribute("cloudinaryUtil", cloudinaryUtil);
 
 /** Импорт игр в базу данных с использованием API */
 //            try {
@@ -62,7 +71,7 @@ public class InitListener implements ServletContextListener {
 //                e.printStackTrace();
 //            }
 
-        } catch (SQLException | IOException e) {
+        } catch (IOException | SQLException e) {
             throw new RuntimeException(e);
         }
     }
@@ -78,4 +87,3 @@ public class InitListener implements ServletContextListener {
         }
     }
 }
-
