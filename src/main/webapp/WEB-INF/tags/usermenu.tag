@@ -15,7 +15,7 @@
         </div>
 
         <div class="dropdown-links">
-            <a href="#">В профиль</a>
+            <a href="${pageContext.request.contextPath}/profile?id=${sessionScope.user.id}">В профиль</a>
             <a href="#">Избранное</a>
         </div>
     </div>

@@ -10,12 +10,11 @@
        id="filter-sidebar-btn">
         🎚️
     </a>
-    <t:filter-menu />
 
     <a href="#"
        class="sidebar-btn"
        data-tooltip="Тест"
-       onclick="alert('Тест пока не реализован'); return false;">
+       onclick="alert('Разраб — прокрастинатор! Тест пока не реализован'); return false;">
         🧠
     </a>
 </div>

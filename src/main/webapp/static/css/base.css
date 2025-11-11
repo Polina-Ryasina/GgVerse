@@ -54,3 +54,21 @@ footer {
     font-family: 'Inter', sans-serif;
 }
 
+body::-webkit-scrollbar {
+    width: 6px;
+}
+
+body::-webkit-scrollbar-track {
+    background: #0c0f40;
+}
+
+body::-webkit-scrollbar-thumb {
+    background-color: #7a63ff;
+    border-radius: 6px;
+    border: 1px solid #0c0f40;
+}
+
+body::-webkit-scrollbar-thumb:hover {
+    background-color: #5a3fff;
+}
+

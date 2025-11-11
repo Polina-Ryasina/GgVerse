@@ -51,12 +51,14 @@ public class InitListener implements ServletContextListener {
             ReviewRepo reviewRepo = new JdbcReviewRepo(pool);
             FavouriteRepo favouriteRepo = new JdbcFavouriteRepo(pool);
             UserService userService = new UserServiceImpl(userRepo);
-            GameService gameService = new GameServiceImpl(gameRepo, reviewRepo);
+            GameService gameService = new GameServiceImpl(gameRepo, reviewRepo, favouriteRepo);
             ReviewService reviewService = new ReviewServiceImpl(reviewRepo);
             FavouriteService favouriteService = new FavouriteServiceImpl(favouriteRepo);
+            GenreService genreService = new GenreServiceImpl(genreRepo);
 
             sce.getServletContext().setAttribute("userService", userService);
             sce.getServletContext().setAttribute("gameService", gameService);
+            sce.getServletContext().setAttribute("genreService", genreService);
             sce.getServletContext().setAttribute("reviewService", reviewService);
             sce.getServletContext().setAttribute("favouriteService", favouriteService);
             sce.getServletContext().setAttribute("cloudinaryUtil", cloudinaryUtil);

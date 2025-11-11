@@ -59,3 +59,28 @@
     background-color: #310062;
     transform: translateY(-1px);
 }
+
+.clear-search-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background-color: #4b0082;
+    border-radius: 6px;
+    color: #d3a0ff;
+    text-decoration: none;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.clear-search-btn:hover {
+    background-color: #310062;
+    transform: translateY(-1px);
+}
+
+.clear-search-btn:active {
+    background-color: #6a00c3;
+}
+

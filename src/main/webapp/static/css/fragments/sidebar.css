@@ -1,14 +1,19 @@
 .sidebar-menu {
+    left: 0;
+    position: fixed;
+    width: 60px;
     display: flex;
     flex-direction: column;
     gap: 15px;
     padding: 20px 0;
     background-color: #0f103f;
-    width: 60px;
-    height: 100%;
-    box-sizing: border-box;
     align-items: center;
-    position: relative;
+    box-sizing: border-box;
+    z-index: 1000;
+    top: 60px;
+    height: calc(100vh - 60px);
+
+
 }
 
 .sidebar-menu::after {

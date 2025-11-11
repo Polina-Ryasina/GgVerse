@@ -174,7 +174,7 @@ a:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background-color: #5a3ddb;
+    background-color: #3c2c6f;
     color: #ffffff;
     padding: 8px 10px;
     border-radius: 5px;
@@ -186,7 +186,7 @@ a:hover {
 }
 
 .file-upload-wrapper .file-label:hover {
-    background-color: #7b57f0;
+    background-color: #4b3a99;
 }
 
 .file-upload-wrapper .file-name {

@@ -9,9 +9,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import ru.itis.Ryasina.models.Favourite;
 import ru.itis.Ryasina.models.Game;
+import ru.itis.Ryasina.models.Genre;
 import ru.itis.Ryasina.models.User;
 import ru.itis.Ryasina.services.interfaces.FavouriteService;
 import ru.itis.Ryasina.services.interfaces.GameService;
+import ru.itis.Ryasina.services.interfaces.GenreService;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -19,18 +21,20 @@ import java.util.List;
 
 @WebServlet("/main")
 public class MainServlet extends HttpServlet {
+
     private GameService gameService;
     private FavouriteService favouriteService;
+    private GenreService genreService;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
         this.gameService = (GameService) config.getServletContext().getAttribute("gameService");
         this.favouriteService = (FavouriteService) config.getServletContext().getAttribute("favouriteService");
+        this.genreService = (GenreService) config.getServletContext().getAttribute("genreService");
     }
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
         resp.setContentType("text/html;charset=UTF-8");
         resp.setCharacterEncoding("UTF-8");
@@ -43,39 +47,50 @@ public class MainServlet extends HttpServlet {
             return;
         }
 
+        try {
+            List<Genre> allGenres = genreService.getAllGenres();
+            req.setAttribute("allGenres", allGenres);
+        } catch (SQLException e) {
+            throw new ServletException("Ошибка при получении списка жанров", e);
+        }
+
         int page = 1;
         try {
             String pageParam = req.getParameter("page");
             if (pageParam != null) page = Integer.parseInt(pageParam);
         } catch (NumberFormatException ignored) {
         }
-
-
         String search = req.getParameter("search");
         String releaseSort = req.getParameter("releaseSort");
         String ratingSort = req.getParameter("ratingSort");
+
         String[] genresArray = req.getParameterValues("genres");
         List<String> genres = (genresArray != null) ? List.of(genresArray) : List.of();
+
+        boolean searchEnabled = search != null && !search.isBlank();
+        boolean filtersEnabled =
+                !genres.isEmpty()
+                        || (releaseSort != null && !releaseSort.isBlank())
+                        || (ratingSort != null && !ratingSort.isBlank());
 
         try {
             List<Game> games;
             int pageCount;
 
-            if ((search != null && !search.isBlank()) || !genres.isEmpty() ||
-                    (releaseSort != null && !releaseSort.isBlank()) ||
-                    (ratingSort != null && !ratingSort.isBlank())) {
-
+            if (searchEnabled) {
+                games = gameService.searchGamesPaged(search, page);
+                pageCount = gameService.getSearchPageCount(search);
+                req.setAttribute("searchQuery", search);
+            } else if (filtersEnabled) {
                 games = gameService.filterGamesPaged(genres, releaseSort, ratingSort, page);
                 pageCount = gameService.getFilterPageCount(genres, releaseSort, ratingSort);
-
-                if (search != null && !search.isBlank()) req.setAttribute("search", search);
-
             } else {
                 games = gameService.getGamesByPage(page);
                 pageCount = gameService.getPageCount();
             }
 
             List<Favourite> favourites = favouriteService.getFavouritesByUserId(user.getId());
+
             req.setAttribute("games", games);
             req.setAttribute("currentPage", page);
             req.setAttribute("pageCount", pageCount);
@@ -104,3 +119,6 @@ public class MainServlet extends HttpServlet {
         );
     }
 }
+
+
+

@@ -25,4 +25,6 @@ public interface GameService {
     List<Game> filterGamesPaged(List<String> genres, String releaseSort, String ratingSort, int page) throws SQLException;
 
     int getFilterPageCount(List<String> genres, String releaseSort, String ratingSort) throws SQLException;
+
+    List<Game> getRecommendedGamesByUserFavourites(int userId, int limit) throws SQLException;
 }

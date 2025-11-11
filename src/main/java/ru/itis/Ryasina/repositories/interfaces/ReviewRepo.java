@@ -11,4 +11,5 @@ public interface ReviewRepo extends Repo<Review> {
     List<Review> getReviewsByGameId(int gameId) throws SQLException;
     List<Review> getReviewsByUserId(int userId) throws SQLException;
     List<ReviewWithUser> getReviewsWithUserByGameId(int gameId) throws SQLException;
+    List<ReviewWithUser> getReviewsWithUserByUserId(int userId) throws SQLException;
 }

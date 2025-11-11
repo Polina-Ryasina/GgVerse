@@ -26,4 +26,6 @@ public interface GameRepo extends Repo<Game> {
     List<Game>filterGamesPaged(List<String> genres, String releaseSort, String ratingSort, int limit, int offset) throws SQLException;
 
     int countFilteredGames(List<String> genres, String releaseSort, String ratingSort) throws SQLException;
+
+    List<Game> getRecommendedGamesByGenres(List<String> genres, List<Integer> excludedIds, int limit) throws SQLException;
 }

@@ -14,52 +14,59 @@ public class JdbcReviewRepo implements ReviewRepo {
 
     private final ConnectionPool pool;
 
-
-
-
     private static final String CREATE_REVIEWS_TABLE_QUERY = """
-        CREATE TABLE IF NOT EXISTS ggverse_db.reviews (
-            id BIGSERIAL PRIMARY KEY,
-            user_id INT NOT NULL REFERENCES ggverse_db.users(id),
-            game_id INT NOT NULL REFERENCES ggverse_db.games(id),
-            rating INT CHECK (rating >= 1 AND rating <= 5),
-            review_text TEXT,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        );
-    """;
+                CREATE TABLE IF NOT EXISTS ggverse_db.reviews (
+                    id BIGSERIAL PRIMARY KEY,
+                    user_id INT NOT NULL REFERENCES ggverse_db.users(id),
+                    game_id INT NOT NULL REFERENCES ggverse_db.games(id),
+                    rating INT CHECK (rating >= 1 AND rating <= 5),
+                    review_text TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                );
+            """;
 
     private static final String INSERT_REVIEW_QUERY = """
-        INSERT INTO ggverse_db.reviews (user_id, game_id, rating, review_text)
-        VALUES (?, ?, ?, ?);
-    """;
+                INSERT INTO ggverse_db.reviews (user_id, game_id, rating, review_text)
+                VALUES (?, ?, ?, ?);
+            """;
 
     private static final String DELETE_REVIEW_QUERY = """
-        DELETE FROM ggverse_db.reviews WHERE id = ?;
-    """;
+                DELETE FROM ggverse_db.reviews WHERE id = ?;
+            """;
 
     private static final String GET_REVIEW_BY_ID_QUERY = """
-        SELECT * FROM ggverse_db.reviews WHERE id = ?;
-    """;
+                SELECT * FROM ggverse_db.reviews WHERE id = ?;
+            """;
 
     private static final String UPDATE_REVIEW_QUERY = """
-        UPDATE ggverse_db.reviews SET rating = ?, review_text = ? WHERE id = ?;
-    """;
+                UPDATE ggverse_db.reviews SET rating = ?, review_text = ? WHERE id = ?;
+            """;
 
     private static final String GET_REVIEWS_BY_GAME_ID_QUERY = """
-        SELECT * FROM ggverse_db.reviews WHERE game_id = ? ORDER BY created_at DESC;
-    """;
+                SELECT * FROM ggverse_db.reviews WHERE game_id = ? ORDER BY created_at DESC;
+            """;
 
     private static final String GET_REVIEWS_BY_USER_ID_QUERY = """
-        SELECT * FROM ggverse_db.reviews WHERE user_id = ? ORDER BY created_at DESC;
-    """;
+                SELECT * FROM ggverse_db.reviews WHERE user_id = ? ORDER BY created_at DESC;
+            """;
 
     private static final String GET_REVIEWS_WITH_USER_BY_GAME_ID_QUERY = """
-    SELECT r.id, r.user_id, u.nickname, r.game_id, r.rating, r.review_text, r.created_at
-    FROM ggverse_db.reviews r
-    JOIN ggverse_db.users u ON r.user_id = u.id
-    WHERE r.game_id = ?
-    ORDER BY r.created_at DESC;
-""";
+                SELECT r.id, r.user_id, u.nickname, u.avatar, r.game_id, g.title, r.rating, r.review_text, r.created_at
+                FROM ggverse_db.reviews r
+                JOIN ggverse_db.users u ON r.user_id = u.id
+                JOIN ggverse_db.games g ON r.game_id = g.id
+                WHERE r.game_id = ?
+                ORDER BY r.created_at DESC;
+            """;
+
+    private static final String GET_REVIEWS_WITH_USER_BY_USER_ID_QUERY = """
+                SELECT r.id, r.user_id, u.nickname, u.avatar, r.game_id, g.title, r.rating, r.review_text, r.created_at
+                FROM ggverse_db.reviews r
+                JOIN ggverse_db.users u ON r.user_id = u.id
+                JOIN ggverse_db.games g ON r.game_id = g.id
+                WHERE r.user_id = ?
+                ORDER BY r.created_at DESC;
+            """;
 
     public JdbcReviewRepo(ConnectionPool pool) throws SQLException {
         this.pool = pool;
@@ -168,12 +175,14 @@ public class JdbcReviewRepo implements ReviewRepo {
                 int id = resultSet.getInt("id");
                 int userId = resultSet.getInt("user_id");
                 String nickname = resultSet.getString("nickname");
+                String avatar = resultSet.getString("avatar");
                 int gameIdRow = resultSet.getInt("game_id");
+                String gameName = resultSet.getString("title");
                 int rating = resultSet.getInt("rating");
                 String reviewText = resultSet.getString("review_text");
                 LocalDateTime createdAt = resultSet.getTimestamp("created_at").toLocalDateTime();
 
-                reviews.add(new ReviewWithUser(id, userId, nickname, gameIdRow, rating, reviewText, createdAt));
+                reviews.add(new ReviewWithUser(id, userId, nickname, avatar, gameIdRow, gameName, rating, reviewText, createdAt));
             }
         } finally {
             pool.releaseConnection(connection);
@@ -181,7 +190,33 @@ public class JdbcReviewRepo implements ReviewRepo {
         return reviews;
     }
 
-    private Review getReviewFromRow (ResultSet resultSet) throws SQLException {
+    @Override
+    public List<ReviewWithUser> getReviewsWithUserByUserId(int userId) throws SQLException {
+        List<ReviewWithUser> reviews = new ArrayList<>();
+        Connection connection = pool.getConnection();
+        try (PreparedStatement statement = connection.prepareStatement(GET_REVIEWS_WITH_USER_BY_USER_ID_QUERY)) {
+            statement.setInt(1, userId);
+            ResultSet resultSet = statement.executeQuery();
+            while (resultSet.next()) {
+                int id = resultSet.getInt("id");
+                int userIdRow = resultSet.getInt("user_id");
+                String nickname = resultSet.getString("nickname");
+                String avatar = resultSet.getString("avatar");
+                int gameId = resultSet.getInt("game_id");
+                String gameName = resultSet.getString("title");
+                int rating = resultSet.getInt("rating");
+                String reviewText = resultSet.getString("review_text");
+                LocalDateTime createdAt = resultSet.getTimestamp("created_at").toLocalDateTime();
+
+                reviews.add(new ReviewWithUser(id, userIdRow, nickname, avatar, gameId, gameName, rating, reviewText, createdAt));
+            }
+        } finally {
+            pool.releaseConnection(connection);
+        }
+        return reviews;
+    }
+
+    private Review getReviewFromRow(ResultSet resultSet) throws SQLException {
         int id = resultSet.getInt("id");
         int userId = resultSet.getInt("user_id");
         int gameId = resultSet.getInt("game_id");

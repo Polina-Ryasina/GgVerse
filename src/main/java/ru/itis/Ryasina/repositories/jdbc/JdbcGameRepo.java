@@ -15,88 +15,99 @@ public class JdbcGameRepo implements GameRepo {
     private final ConnectionPool pool;
 
     private static final String CREATE_GAMES_TABLE_QUERY = """
-            CREATE TABLE IF NOT EXISTS ggverse_db.games (
-                id BIGSERIAL PRIMARY KEY,
-                title VARCHAR(256) NOT NULL,
-                description TEXT,
-                developer VARCHAR(256) NOT NULL,
-                release_date DATE,
-                cover VARCHAR(256),
-                rating DOUBLE PRECISION DEFAULT 0
-            );
-    """;
+                    CREATE TABLE IF NOT EXISTS ggverse_db.games (
+                        id BIGSERIAL PRIMARY KEY,
+                        title VARCHAR(256) NOT NULL,
+                        description TEXT,
+                        developer VARCHAR(256) NOT NULL,
+                        release_date DATE,
+                        cover VARCHAR(256),
+                        rating DOUBLE PRECISION DEFAULT 0
+                    );
+            """;
 
     private static final String CREATE_GAME_GENRE_TABLE_QUERY = """
-            CREATE TABLE IF NOT EXISTS ggverse_db.game_genre (
-                game_id BIGINT NOT NULL REFERENCES ggverse_db.games(id),
-                genre_id BIGINT NOT NULL REFERENCES ggverse_db.genres(id),
-                PRIMARY KEY (game_id, genre_id)
-            );
-    """;
+                    CREATE TABLE IF NOT EXISTS ggverse_db.game_genre (
+                        game_id BIGINT NOT NULL REFERENCES ggverse_db.games(id),
+                        genre_id BIGINT NOT NULL REFERENCES ggverse_db.genres(id),
+                        PRIMARY KEY (game_id, genre_id)
+                    );
+            """;
 
     private static final String INSERT_GAME_QUERY = """
-            INSERT INTO ggverse_db.games (title, description, developer, release_date, cover, rating)
-            VALUES (?, ?, ?, ?, ?, ?) RETURNING id;
-    """;
+                    INSERT INTO ggverse_db.games (title, description, developer, release_date, cover, rating)
+                    VALUES (?, ?, ?, ?, ?, ?) RETURNING id;
+            """;
 
     private static final String INSERT_GAME_GENRE_QUERY = """
-    INSERT INTO ggverse_db.game_genre (game_id, genre_id)
-    VALUES (?, ?)
-    ON CONFLICT DO NOTHING;
-""";
+                INSERT INTO ggverse_db.game_genre (game_id, genre_id)
+                VALUES (?, ?)
+                ON CONFLICT DO NOTHING;
+            """;
 
     private static final String SELECT_ALL_GAMES_QUERY = """
-            SELECT * FROM ggverse_db.games ORDER BY release_date DESC;
-    """;
+                    SELECT * FROM ggverse_db.games ORDER BY release_date DESC;
+            """;
 
     private static final String SELECT_GAME_BY_ID_QUERY = """
-            SELECT * FROM ggverse_db.games WHERE id = ?;
-    """;
+                    SELECT * FROM ggverse_db.games WHERE id = ?;
+            """;
 
     private static final String UPDATE_GAME_QUERY = """
-            UPDATE ggverse_db.games
-            SET title = ?, description = ?, developer = ?, cover = ?, rating = ?
-            WHERE id = ?;
-    """;
+                    UPDATE ggverse_db.games
+                    SET title = ?, description = ?, developer = ?, cover = ?, rating = ?
+                    WHERE id = ?;
+            """;
 
     private static final String DELETE_GAME_QUERY = """
-            DELETE FROM ggverse_db.games WHERE id = ?;
-    """;
+                    DELETE FROM ggverse_db.games WHERE id = ?;
+            """;
 
     private static final String SELECT_GENRES_BY_GAME_QUERY = """
-    SELECT g.id, g.name
-    FROM ggverse_db.genres g
-    JOIN ggverse_db.game_genre gg ON g.id = gg.genre_id
-    WHERE gg.game_id = ?;
-""";
+                SELECT g.id, g.name
+                FROM ggverse_db.genres g
+                JOIN ggverse_db.game_genre gg ON g.id = gg.genre_id
+                WHERE gg.game_id = ?;
+            """;
 
     private static final String SELECT_PAGED_GAMES_QUERY = """
-    SELECT * FROM ggverse_db.games
-    ORDER BY release_date DESC
-    LIMIT ? OFFSET ?;
-""";
+                SELECT * FROM ggverse_db.games
+                ORDER BY release_date DESC
+                LIMIT ? OFFSET ?;
+            """;
 
     private static final String COUNT_GAMES_QUERY = """
-    SELECT COUNT(*) FROM ggverse_db.games;
-""";
+                SELECT COUNT(*) FROM ggverse_db.games;
+            """;
 
     private static final String SEARCH_PAGED_GAMES_QUERY = """
-    SELECT * FROM ggverse_db.games
-    WHERE LOWER(title) LIKE LOWER(?)
-    ORDER BY release_date DESC
-    LIMIT ? OFFSET ?;
-""";
+                SELECT * FROM ggverse_db.games
+                WHERE LOWER(title) LIKE LOWER(?)
+                ORDER BY release_date DESC
+                LIMIT ? OFFSET ?;
+            """;
 
     private static final String COUNT_SEARCH_GAMES_QUERY = """
-    SELECT COUNT(*) FROM ggverse_db.games
-    WHERE LOWER(title) LIKE LOWER(?);
-""";
+                SELECT COUNT(*) FROM ggverse_db.games
+                WHERE LOWER(title) LIKE LOWER(?);
+            """;
 
     private static final String BASE_SELECT_GAMES_QUERY = "SELECT g.* FROM ggverse_db.games g";
     private static final String JOIN_GENRE_PART = """
-    JOIN ggverse_db.game_genre gg ON g.id = gg.game_id
-    JOIN ggverse_db.genres ge ON ge.id = gg.genre_id
-""";
+                JOIN ggverse_db.game_genre gg ON g.id = gg.game_id
+                JOIN ggverse_db.genres ge ON ge.id = gg.genre_id
+            """;
+
+    private static final String SQL_GET_RECOMMENDED_BY_GENRES = """
+            SELECT DISTINCT g.*
+            FROM ggverse_db.games g
+            JOIN ggverse_db.game_genre gg ON g.id = gg.game_id
+            JOIN ggverse_db.genres ge ON ge.id = gg.genre_id
+            WHERE ge.name = ANY (?)
+              AND g.id <> ALL (?)
+            ORDER BY g.rating DESC
+            LIMIT ?
+            """;
 
     public JdbcGameRepo(final ConnectionPool pool) throws SQLException {
         this.pool = pool;
@@ -259,6 +270,7 @@ public class JdbcGameRepo implements GameRepo {
         }
         return games;
     }
+
     @Override
     public int countSearchGames(String query) throws SQLException {
         Connection connection = pool.getConnection();
@@ -276,12 +288,10 @@ public class JdbcGameRepo implements GameRepo {
     public List<Game> filterGamesPaged(List<String> genres, String releaseDateSort, String ratingSort, int limit, int offset) throws SQLException {
         List<Game> games = new ArrayList<>();
         Connection connection = pool.getConnection();
-
         try {
             StringBuilder sql = new StringBuilder(BASE_SELECT_GAMES_QUERY);
             List<Object> params = new ArrayList<>();
             boolean whereAdded = false;
-
             if (genres != null && !genres.isEmpty()) {
                 sql.append(JOIN_GENRE_PART)
                         .append(" WHERE ge.name IN (")
@@ -290,16 +300,13 @@ public class JdbcGameRepo implements GameRepo {
                 params.addAll(genres);
                 whereAdded = true;
             }
-
             boolean needComma = false;
             if ((releaseDateSort != null && !releaseDateSort.isBlank()) || (ratingSort != null && !ratingSort.isBlank())) {
                 sql.append(" ORDER BY ");
-
                 if (releaseDateSort != null && !releaseDateSort.isBlank()) {
                     sql.append("g.release_date ").append(releaseDateSort.equalsIgnoreCase("oldest") ? "ASC" : "DESC");
                     needComma = true;
                 }
-
                 if (ratingSort != null && !ratingSort.isBlank()) {
                     if (needComma) sql.append(", ");
                     sql.append("g.rating ").append(ratingSort.equalsIgnoreCase("asc") ? "ASC" : "DESC");
@@ -307,11 +314,9 @@ public class JdbcGameRepo implements GameRepo {
             } else if (!whereAdded) {
                 sql.append(" ORDER BY g.release_date DESC");
             }
-
             sql.append(" LIMIT ? OFFSET ?");
             params.add(limit);
             params.add(offset);
-
             try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
                 for (int i = 0; i < params.size(); i++) {
                     Object param = params.get(i);
@@ -321,7 +326,6 @@ public class JdbcGameRepo implements GameRepo {
                         statement.setString(i + 1, param.toString());
                     }
                 }
-
                 try (ResultSet resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
                         games.add(getGameFromRow(resultSet));
@@ -338,7 +342,6 @@ public class JdbcGameRepo implements GameRepo {
     public int countFilteredGames(List<String> genres, String releaseDateSort, String ratingSort) throws SQLException {
         Connection connection = pool.getConnection();
         int count = 0;
-
         try {
             StringBuilder sql = new StringBuilder("SELECT COUNT(DISTINCT g.id) FROM ggverse_db.games g");
             List<Object> params = new ArrayList<>();
@@ -350,12 +353,10 @@ public class JdbcGameRepo implements GameRepo {
                         .append(")");
                 params.addAll(genres);
             }
-
             try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
                 for (int i = 0; i < params.size(); i++) {
                     statement.setString(i + 1, params.get(i).toString());
                 }
-
                 try (ResultSet resultSet = statement.executeQuery()) {
                     if (resultSet.next()) {
                         count = resultSet.getInt(1);
@@ -366,6 +367,29 @@ public class JdbcGameRepo implements GameRepo {
             pool.releaseConnection(connection);
         }
         return count;
+    }
+
+    @Override
+    public List<Game> getRecommendedGamesByGenres(List<String> genres, List<Integer> excludedIds, int limit) throws SQLException {
+        List<Game> recommendedGames = new ArrayList<>();
+        Connection connection = pool.getConnection();
+        try {
+            try (PreparedStatement statement = connection.prepareStatement(SQL_GET_RECOMMENDED_BY_GENRES)) {
+                Array genresArray = connection.createArrayOf("VARCHAR", genres.toArray());
+                Array excludedArray = connection.createArrayOf("BIGINT", excludedIds.toArray());
+                statement.setArray(1, genresArray);
+                statement.setArray(2, excludedArray);
+                statement.setInt(3, limit);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                        recommendedGames.add(getGameFromRow(resultSet));
+                    }
+                }
+            }
+        } finally {
+            pool.releaseConnection(connection);
+        }
+        return recommendedGames;
     }
 
 

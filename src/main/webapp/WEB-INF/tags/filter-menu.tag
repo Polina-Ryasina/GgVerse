@@ -1,18 +1,25 @@
 <%@ tag language="java" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
+<div id="overlay" class="overlay"></div>
+<div id="filter-container" class="filter-container">
 
-<div class="filter-container" id="filter-container">
-
-    <form id="filter-menu" class="filter-menu" method="get" action="">
+    <form class="filter-menu" id="filter-menu" method="get" action="">
         <h3>Жанры</h3>
+        <div class="genres-list">
         <c:forEach var="genre" items="${allGenres}">
             <label>
                 <input type="checkbox" name="genres" value="${genre.name}"
-                       <c:if test="${param.genres != null && fn:contains(param.genres, genre.name)}">checked</c:if>>
+                <c:if test="${paramValues.genres != null}">
+                <c:forEach var="selected" items="${paramValues.genres}">
+                       <c:if test="${selected == genre.name}">checked</c:if>
+                </c:forEach>
+                </c:if>>
                     ${genre.name}
             </label>
         </c:forEach>
+        </div>
+
 
         <h3>Сортировка по дате</h3>
         <select name="releaseSort">
@@ -30,5 +37,8 @@
 
         <input type="hidden" name="page" value="1">
         <button type="submit">Применить</button>
+        <button type="button" id="clear-filters-btn">Очистить фильтры</button>
+
+
     </form>
 </div>
