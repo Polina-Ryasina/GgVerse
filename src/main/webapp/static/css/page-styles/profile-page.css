@@ -1,0 +1,177 @@
+body {
+    background-color: #392973;
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+.profile-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+    background-color: #0c0f40;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.back-btn {
+    background-color: #4b0082;
+    border: none;
+    color: #fff;
+    padding: 8px 12px;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 50px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.back-btn:hover {
+    background-color: #310062;
+    transform: translateX(-2px);
+}
+
+.header {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #4b0082;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.user-info h2 {
+    margin: 0;
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+}
+
+.user-info p {
+    margin: 0;
+    color: #ccc;
+    font-size: 14px;
+}
+
+.logout-btn {
+    margin-top: 10px;
+    background-color: #4b0082;
+    border: none;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s ease;
+}
+
+.logout-btn:hover {
+    background-color: #310062;
+}
+
+.favorites-section, .reviews-section {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.section-title {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    border-bottom: 1px solid #4b0082;
+    padding-bottom: 5px;
+}
+
+.last-favourites {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+}
+
+.game {
+    cursor: pointer;
+    display: inline-block;
+}
+
+.game:hover {
+    transform: translateY(-3px);
+    transition: transform 0.3s ease;
+}
+
+.game-card {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.reviews-section {
+    color: #fff;
+    font-size: 14px;
+}
+
+.last-reviews {
+    align-items: center;
+}
+
+
+.recommendations-section {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.recommendations-section .section-title {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    border-bottom: 1px solid #4b0082;
+    padding-bottom: 5px;
+}
+
+.recommended-games {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+}
+
+.recommended-games .game {
+    cursor: pointer;
+    display: inline-block;
+}
+
+.recommended-games .game:hover {
+    transform: translateY(-3px);
+    transition: transform 0.3s ease;
+}
+
+.recommended-games .game-card {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: fadeIn 0.5s ease forwards;
+}

@@ -1,0 +1,226 @@
+.review {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background-color: #1e1b3c;
+    padding: 12px 15px;
+    border-radius: 10px;
+    width: 80%;
+    max-width: 800px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.review .review-content {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.review .avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.review .review-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+}
+
+.review-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.review-header .rating {
+    color: #ffd700;
+    font-weight: 700;
+}
+
+.review-header .date {
+    font-size: 12px;
+    color: #aaa;
+    margin-left: auto;
+    opacity: 0.7;
+}
+
+.review-body p {
+    margin: 0;
+    font-size: 14px;
+    color: #dcdcff;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.review-body p strong {
+    color: #7a63ff;
+}
+
+.reviews-section form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 800px;
+    box-sizing: border-box;
+}
+
+.reviews-section label {
+    color: #fff;
+    font-weight: 600;
+}
+
+.reviews-section select,
+.reviews-section textarea {
+    width: 100%;
+    padding: 8px 10px;
+    background-color: #292654;
+    border: 1px solid #3a3764;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.reviews-section textarea {
+    resize: none;
+    min-height: 80px;
+}
+
+.reviews-section select:focus,
+.reviews-section textarea:focus {
+    outline: none;
+    border-color: #7a63ff;
+}
+
+.reviews-section .send-btn,
+.review-body .edit-btn,
+.review-body .cancel-btn,
+.review-body form button[type="submit"] {
+    background-color: #4b0082;
+    border-radius: 8px;
+    color: #fff;
+    padding: 8px 12px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.reviews-section .send-btn:hover,
+.review-body .edit-btn:hover,
+.review-body .cancel-btn:hover,
+.review-body form button[type="submit"]:hover {
+    background-color: #310062;
+    transform: translateY(-1px);
+}
+
+
+.review-body .edit-form {
+    margin-top: 8px;
+    background-color: #292654;
+    padding: 10px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.review-body .edit-form select,
+.review-body .edit-form textarea {
+    margin-bottom: 8px;
+}
+
+.review-body .edit-form-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.review-body .edit-form-buttons button {
+    flex: 1;
+    text-align: center;
+    padding: 8px 12px;
+}
+
+.review .review-buttons {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+    position: relative;
+}
+
+.review-buttons .edit-btn,
+.review-buttons .delete-btn {
+    width: 50px;
+    height: 36px;
+    box-sizing: border-box;
+    padding: 0;
+    font-size: 14px;
+    border-radius: 8px;
+    background-color: #4b0082;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.review-buttons .edit-btn:hover,
+.review-buttons .delete-btn:hover {
+    background-color: #310062;
+    transform: translateY(-1px);
+}
+
+.reviews-section .send-btn {
+    width: 250px;
+    margin-top: 10px;
+    align-self: center;
+}
+
+.review-buttons button::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%) translateY(5px);
+    background-color: #1e1b3c;
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 9999;
+}
+
+.review-buttons button::before {
+    content: '';
+    position: absolute;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%) translateY(5px);
+    border-width: 6px;
+    border-style: solid;
+    border-color: #1e1b3c transparent transparent transparent;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.review-buttons button:hover::after,
+.review-buttons button:hover::before {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
