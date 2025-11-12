@@ -31,7 +31,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 10px 0;
+    padding: 16px 0;
     background-color: #4b0082;
     border: none;
     border-radius: 8px;
@@ -41,7 +41,7 @@
     font-size: 14px;
     white-space: nowrap;
     width: 100%;
-    max-width: 320px;
+    max-width: 360px;
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
@@ -90,6 +90,26 @@
     font-weight: 700;
     margin-bottom: 15px;
     color: #fff;
+}
+
+.back-btn {
+    background-color: #4b0082;
+    border: none;
+    color: #fff;
+    padding: 8px 12px;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 50px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    position: absolute;
+    left: 100px;
+    top: 100px;
+}
+
+.back-btn:hover {
+    background-color: #310062;
+    transform: translateX(-2px);
 }
 
 

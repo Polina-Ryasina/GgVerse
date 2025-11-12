@@ -6,7 +6,7 @@
     <div class="modal-content">
         <h3>Понравившиеся игры</h3>
         <div id="all-games-list">
-            <c:forEach var="game" items="${favouriteGames}">
+            <c:forEach var="game" items="${allFavouriteGames}">
                 <div class="game" data-url="${pageContext.request.contextPath}/game?id=${game.id}">
                     <t:game-card
                             id="${game.id}"

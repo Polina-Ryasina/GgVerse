@@ -16,14 +16,14 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
 
     private final UserRepo userRepo;
-    private final Base64.Encoder base64Encoder = Base64.getEncoder();
+    private static final Base64.Encoder base64Encoder = Base64.getEncoder();
 
     public UserServiceImpl(UserRepo userRepo) {
         this.userRepo = userRepo;
     }
 
     @Override
-    public void registerUser(String nickname, String login, String password, String passwordRepeat, String avatar, String profileDescription) throws SQLException {
+    public void registerUser(String nickname, String login, String password, String passwordRepeat, String role, String avatar, String profileDescription) throws SQLException {
         if (!password.equals(passwordRepeat)) {
             throw new IllegalArgumentException("Пароли не совпадают");
         }
@@ -41,12 +41,11 @@ public class UserServiceImpl implements UserService {
         String passwordHash = getPasswordHash(saltedPassword);
 
         User user = new User(
-                0,
                 nickname,
                 login,
                 passwordHash,
                 salt,
-                "USER",
+                role,
                 (avatar != null && !avatar.isBlank()) ? avatar : null,
                 (profileDescription != null && !profileDescription.isBlank()) ? profileDescription : null,
                 LocalDateTime.now()
@@ -92,7 +91,7 @@ public class UserServiceImpl implements UserService {
         userRepo.delete(id);
     }
 
-    private String getPasswordHash(String saltedPassword) {
+    public static String getPasswordHash(String saltedPassword) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hashBytes = digest.digest(saltedPassword.getBytes(StandardCharsets.UTF_8));

@@ -129,4 +129,4 @@
     const contextPath = "${pageContext.request.contextPath}";
 </script>
 
-<script src="${pageContext.request.contextPath}/static/js/card-buttons-proccessing.js"></script>
+<script src="${pageContext.request.contextPath}/static/js/game-buttons/card-buttons-proccessing.js"></script>

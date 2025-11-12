@@ -16,8 +16,6 @@ public interface GameService {
 
     List<Genre> getGenresByGame(int id) throws SQLException;
 
-    List<Review> getCommentsByGame(int id) throws SQLException;
-
     List<Game> searchGamesPaged(String query, int page) throws SQLException;
 
     int getSearchPageCount(String query) throws SQLException;
@@ -27,4 +25,12 @@ public interface GameService {
     int getFilterPageCount(List<String> genres, String releaseSort, String ratingSort) throws SQLException;
 
     List<Game> getRecommendedGamesByUserFavourites(int userId, int limit) throws SQLException;
+
+    void addGame(Game game, List<Integer> genreIds) throws SQLException;
+
+    List<Game> getAllGames() throws SQLException;
+
+    void deleteGame(int id) throws SQLException;
+
+    void updateGame(Game game) throws SQLException;
 }

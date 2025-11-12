@@ -224,3 +224,19 @@
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
+
+.star-rating {
+    display: flex;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.star-rating .star {
+    font-size: 24px;
+    color: #555;
+    transition: color 0.2s;
+}
+
+.star-rating .star.filled {
+    color: #ffd700;
+}

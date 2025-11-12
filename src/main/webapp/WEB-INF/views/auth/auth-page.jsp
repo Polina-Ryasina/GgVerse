@@ -2,7 +2,7 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<c:url value='/static/css/page-styles/auth-page.css' />">
-<script src="<c:url value='/static/js/password-show.js' />"></script>
+<script src="<c:url value='/static/js/auth/password-show.js' />"></script>
 
 
 <meta charset="UTF-8">

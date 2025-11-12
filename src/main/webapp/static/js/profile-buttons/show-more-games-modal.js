@@ -1,9 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById("show-more-games-modal");
-    const modalBlock = document.getElementById("modal-content");
-    const showMoreBtn = document.getElementById("show-more-btn");
+    const showMoreBtn = document.getElementById("show-more-games-btn");
 
-    console.log("A")
 
     if (showMoreBtn) {
         showMoreBtn.addEventListener("click", function () {

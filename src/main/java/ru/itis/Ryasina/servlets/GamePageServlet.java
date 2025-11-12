@@ -10,9 +10,11 @@ import jakarta.servlet.http.HttpSession;
 import ru.itis.Ryasina.dto.ReviewWithUser;
 import ru.itis.Ryasina.models.Favourite;
 import ru.itis.Ryasina.models.Game;
+import ru.itis.Ryasina.models.Genre;
 import ru.itis.Ryasina.models.User;
 import ru.itis.Ryasina.services.interfaces.FavouriteService;
 import ru.itis.Ryasina.services.interfaces.GameService;
+import ru.itis.Ryasina.services.interfaces.GenreService;
 import ru.itis.Ryasina.services.interfaces.ReviewService;
 
 import java.io.IOException;
@@ -26,12 +28,14 @@ public class GamePageServlet extends HttpServlet {
     private GameService gameService;
     private ReviewService reviewService;
     private FavouriteService favouriteService;
+    private GenreService genreService;
 
     @Override
     public void init(ServletConfig config) throws ServletException {
         this.gameService = (GameService) config.getServletContext().getAttribute("gameService");
         this.reviewService = (ReviewService) config.getServletContext().getAttribute("reviewService");
         this.favouriteService = (FavouriteService) config.getServletContext().getAttribute("favouriteService");
+        this.genreService = (GenreService) config.getServletContext().getAttribute("genreService");
     }
 
     @Override
@@ -63,14 +67,22 @@ public class GamePageServlet extends HttpServlet {
                 return;
             }
 
-            List<ReviewWithUser> reviews = reviewService.getReviewsWithUserByGameId(gameId);
+            int currentPage = 1;
+            String pageParam = req.getParameter("page");
+            if (pageParam != null) {
+                try {
+                    currentPage = Integer.parseInt(pageParam);
+                } catch (NumberFormatException ignored) {}
+            }
+
+            List<ReviewWithUser> reviews = reviewService.getPagedReviewsWithUserByGameId(gameId, currentPage);
+            int reviewPageCount = reviewService.getReviewPagesCount(gameId);
+
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
             for (ReviewWithUser review : reviews) {
                 review.setFormattedDate(review.getCreatedAt().format(formatter));
             }
-
-
 
             List<Favourite> favourites = favouriteService.getFavouritesByUserId(user.getId());
             req.setAttribute("favourites", favourites);
@@ -80,6 +92,17 @@ public class GamePageServlet extends HttpServlet {
             req.setAttribute("body", "/WEB-INF/views/main/main-page.jsp");
             req.setAttribute("pageTitle", game.getTitle() + " — GgVerse");
             req.setAttribute("pageCss", getCssFiles());
+            req.setAttribute("reviews", reviews);
+            req.setAttribute("currentReviewPage", currentPage);
+            req.setAttribute("reviewPageCount", reviewPageCount);
+
+            try {
+                List<Genre> allGenres = genreService.getAllGenres();
+                req.setAttribute("allGenres", allGenres);
+            } catch (SQLException e) {
+                throw new ServletException("Ошибка при получении списка жанров", e);
+            }
+
 
             req.getRequestDispatcher("/WEB-INF/views/layout.jsp").forward(req, resp);
 
@@ -87,7 +110,6 @@ public class GamePageServlet extends HttpServlet {
             throw new ServletException("Ошибка при получении данных игры", e);
         }
     }
-
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

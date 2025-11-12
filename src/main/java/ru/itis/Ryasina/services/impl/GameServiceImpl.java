@@ -50,11 +50,6 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public List<Review> getCommentsByGame(int id) throws SQLException {
-        return reviewRepo.getReviewsByGameId(id);
-    }
-
-    @Override
     public List<Game> searchGamesPaged(String query, int page) throws SQLException {
         int offset = (page - 1) * PAGE_SIZE;
         return gameRepo.searchGamesPaged(query, PAGE_SIZE, offset);
@@ -97,6 +92,34 @@ public class GameServiceImpl implements GameService {
                 .map(Map.Entry::getKey)
                 .toList();
         return gameRepo.getRecommendedGamesByGenres(topGenres, favouriteGameIds, limit);
+    }
+
+    @Override
+    public void addGame(Game game, List<Integer> genreIds) throws SQLException {
+        gameRepo.create(game);
+        if (genreIds != null && !genreIds.isEmpty()) {
+            for (Integer genreId : genreIds) {
+                gameRepo.addGenreToGame(game.getId(), genreId);
+            }
+        }
+    }
+
+    @Override
+    public List<Game> getAllGames() throws SQLException {
+        return gameRepo.getAllGames();
+    }
+
+    @Override
+    public void deleteGame(int id) throws SQLException {
+        gameRepo.delete(id);
+    }
+
+    @Override
+    public void updateGame(Game game) throws SQLException {
+        if (game == null || game.getId() == 0) {
+            throw new IllegalArgumentException("Невозможно обновить игру: объект игры пустой или ID не указан");
+        }
+        gameRepo.updateGame(game);
     }
 
 }

@@ -5,6 +5,7 @@ import ru.itis.Ryasina.repositories.interfaces.GenreRepo;
 import ru.itis.Ryasina.services.interfaces.GenreService;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class GenreServiceImpl implements GenreService {

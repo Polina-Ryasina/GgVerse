@@ -68,6 +68,28 @@ public class JdbcReviewRepo implements ReviewRepo {
                 ORDER BY r.created_at DESC;
             """;
 
+    private static final String GET_ALL_REVIEWS_QUERY = """
+            SELECT r.id, r.user_id, u.nickname, u.avatar, r.game_id, g.title, r.rating, r.review_text, r.created_at
+            FROM ggverse_db.reviews r
+            JOIN ggverse_db.users u ON r.user_id = u.id
+            JOIN ggverse_db.games g ON r.game_id = g.id
+            ORDER BY r.created_at DESC;
+            """;
+
+    private static final String GET_PAGED_REVIEWS_BY_GAME_ID_QUERY = """
+                SELECT r.id, r.user_id, u.nickname, u.avatar, r.game_id, g.title, r.rating, r.review_text, r.created_at
+                FROM ggverse_db.reviews r
+                JOIN ggverse_db.users u ON r.user_id = u.id
+                JOIN ggverse_db.games g ON r.game_id = g.id
+                WHERE r.game_id = ?
+                ORDER BY r.created_at DESC
+                LIMIT ? OFFSET ?;
+            """;
+
+    private static final String COUNT_REVIEWS_BY_GAME_ID_QUERY = """
+                SELECT COUNT(*) FROM ggverse_db.reviews WHERE game_id = ?;
+            """;
+
     public JdbcReviewRepo(ConnectionPool pool) throws SQLException {
         this.pool = pool;
         Connection connection = pool.getConnection();
@@ -149,22 +171,6 @@ public class JdbcReviewRepo implements ReviewRepo {
     }
 
     @Override
-    public List<Review> getReviewsByUserId(int userId) throws SQLException {
-        Connection connection = pool.getConnection();
-        List<Review> reviews = new ArrayList<>();
-        try (PreparedStatement statement = connection.prepareStatement(GET_REVIEWS_BY_USER_ID_QUERY)) {
-            statement.setInt(1, userId);
-            ResultSet resultSet = statement.executeQuery();
-            while (resultSet.next()) {
-                reviews.add(getReviewFromRow(resultSet));
-            }
-        } finally {
-            pool.releaseConnection(connection);
-        }
-        return reviews;
-    }
-
-    @Override
     public List<ReviewWithUser> getReviewsWithUserByGameId(int gameId) throws SQLException {
         List<ReviewWithUser> reviews = new ArrayList<>();
         Connection connection = pool.getConnection();
@@ -209,6 +215,74 @@ public class JdbcReviewRepo implements ReviewRepo {
                 LocalDateTime createdAt = resultSet.getTimestamp("created_at").toLocalDateTime();
 
                 reviews.add(new ReviewWithUser(id, userIdRow, nickname, avatar, gameId, gameName, rating, reviewText, createdAt));
+            }
+        } finally {
+            pool.releaseConnection(connection);
+        }
+        return reviews;
+    }
+
+    @Override
+    public List<ReviewWithUser> getPagedReviewsWithUserByGameId(int gameId, int limit, int offset) throws SQLException {
+        List<ReviewWithUser> reviews = new ArrayList<>();
+        Connection connection = pool.getConnection();
+        try (PreparedStatement statement = connection.prepareStatement(GET_PAGED_REVIEWS_BY_GAME_ID_QUERY)) {
+            statement.setInt(1, gameId);
+            statement.setInt(2, limit);
+            statement.setInt(3, offset);
+            ResultSet resultSet = statement.executeQuery();
+            while (resultSet.next()) {
+                int id = resultSet.getInt("id");
+                int userId = resultSet.getInt("user_id");
+                String nickname = resultSet.getString("nickname");
+                String avatar = resultSet.getString("avatar");
+                int gameIdRow = resultSet.getInt("game_id");
+                String gameName = resultSet.getString("title");
+                int rating = resultSet.getInt("rating");
+                String reviewText = resultSet.getString("review_text");
+                LocalDateTime createdAt = resultSet.getTimestamp("created_at").toLocalDateTime();
+                reviews.add(new ReviewWithUser(id, userId, nickname, avatar, gameIdRow, gameName, rating, reviewText, createdAt));
+            }
+        } finally {
+            pool.releaseConnection(connection);
+        }
+        return reviews;
+    }
+
+    @Override
+    public int countReviewsByGameId(int gameId) throws SQLException {
+        Connection connection = pool.getConnection();
+        int count = 0;
+        try (PreparedStatement statement = connection.prepareStatement(COUNT_REVIEWS_BY_GAME_ID_QUERY)) {
+            statement.setInt(1, gameId);
+            ResultSet rs = statement.executeQuery();
+            if (rs.next()) {
+                count = rs.getInt(1);
+            }
+        } finally {
+            pool.releaseConnection(connection);
+        }
+        return count;
+    }
+
+    @Override
+    public List<ReviewWithUser> getAllReviews() throws SQLException {
+        List<ReviewWithUser> reviews = new ArrayList<>();
+        Connection connection = pool.getConnection();
+        try (PreparedStatement statement = connection.prepareStatement(GET_ALL_REVIEWS_QUERY)) {
+            ResultSet resultSet = statement.executeQuery();
+            while (resultSet.next()) {
+                int id = resultSet.getInt("id");
+                int userId = resultSet.getInt("user_id");
+                String nickname = resultSet.getString("nickname");
+                String avatar = resultSet.getString("avatar");
+                int gameId = resultSet.getInt("game_id");
+                String gameName = resultSet.getString("title");
+                int rating = resultSet.getInt("rating");
+                String reviewText = resultSet.getString("review_text");
+                LocalDateTime createdAt = resultSet.getTimestamp("created_at").toLocalDateTime();
+
+                reviews.add(new ReviewWithUser(id, userId, nickname, avatar, gameId, gameName, rating, reviewText, createdAt));
             }
         } finally {
             pool.releaseConnection(connection);

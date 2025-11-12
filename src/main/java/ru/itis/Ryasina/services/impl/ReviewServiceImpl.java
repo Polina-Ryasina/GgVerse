@@ -12,6 +12,7 @@ import java.util.List;
 public class ReviewServiceImpl implements ReviewService {
 
     private final ReviewRepo reviewRepo;
+    private static final int PAGE_SIZE = 5;
 
     public ReviewServiceImpl(ReviewRepo reviewRepo) {
         this.reviewRepo = reviewRepo;
@@ -27,16 +28,6 @@ public class ReviewServiceImpl implements ReviewService {
         review.setCreatedAt(LocalDateTime.now());
 
         reviewRepo.create(review);
-    }
-
-    @Override
-    public List<Review> getReviewsByGame(int gameId) throws SQLException {
-        return reviewRepo.getReviewsByGameId(gameId);
-    }
-
-    @Override
-    public List<ReviewWithUser> getReviewsWithUserByGameId(int gameId) throws SQLException {
-        return reviewRepo.getReviewsWithUserByGameId(gameId);
     }
 
     @Override
@@ -73,6 +64,28 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public Review findById(int reviewId) throws SQLException {
         return reviewRepo.findById(reviewId);
+    }
+
+    @Override
+    public List<ReviewWithUser> getAllReviews() throws SQLException {
+        return reviewRepo.getAllReviews();
+    }
+
+    @Override
+    public List<ReviewWithUser> getPagedReviewsWithUserByGameId(int gameId, int page) throws SQLException {
+        int offset = (page - 1) * PAGE_SIZE;
+        return reviewRepo.getPagedReviewsWithUserByGameId(gameId, PAGE_SIZE, offset);
+    }
+
+    @Override
+    public int getReviewPagesCount(int gameId) throws SQLException {
+        int total = reviewRepo.countReviewsByGameId(gameId);
+        return (int) Math.ceil((double) total / PAGE_SIZE);
+    }
+
+    @Override
+    public void deleteReview(int reviewId) throws SQLException {
+        reviewRepo.delete(reviewId);
     }
 
 }

@@ -50,7 +50,7 @@ public class JdbcUserRepo implements UserRepo {
 
     private static final String UPDATE_USER_QUERY = """
             UPDATE ggverse_db.users
-            SET nickname=?, login=?, password_hash=?, salt=?, avatar=?, profile_description=?
+            SET nickname=?, login=?, password_hash=?, salt=?, role=?, avatar=?, profile_description=?
             WHERE id = ?;
     """;
 
@@ -93,9 +93,10 @@ public class JdbcUserRepo implements UserRepo {
             statement.setString(2, user.getLogin());
             statement.setString(3, user.getPasswordHash());
             statement.setString(4, user.getSalt());
-            statement.setString(5, user.getAvatar());
-            statement.setString(6, user.getProfileDescription());
-            statement.setInt(7, user.getId());
+            statement.setString(5, user.getRole());
+            statement.setString(6, user.getAvatar());
+            statement.setString(7, user.getProfileDescription());
+            statement.setInt(8, user.getId());
             statement.executeUpdate();
         } finally {
             pool.releaseConnection(connection);
@@ -120,9 +121,25 @@ public class JdbcUserRepo implements UserRepo {
     @Override
     public void delete(int id) throws SQLException {
         Connection connection = pool.getConnection();
-        try (PreparedStatement statement = connection.prepareStatement(DELETE_USER_QUERY)) {
-            statement.setInt(1, id);
-            statement.executeUpdate();
+        try {
+            connection.setAutoCommit(false);
+
+            try (PreparedStatement stmt = connection.prepareStatement("DELETE FROM ggverse_db.reviews WHERE user_id = ?")) {
+                stmt.setInt(1, id);
+                stmt.executeUpdate();
+            }
+
+            try (PreparedStatement stmt = connection.prepareStatement("DELETE FROM ggverse_db.favourites WHERE user_id = ?")) {
+                stmt.setInt(1, id);
+                stmt.executeUpdate();
+            }
+
+            try (PreparedStatement stmt = connection.prepareStatement(DELETE_USER_QUERY)) {
+                stmt.setInt(1, id);
+                stmt.executeUpdate();
+            }
+
+            connection.commit();
         } finally {
             pool.releaseConnection(connection);
         }

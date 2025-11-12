@@ -57,7 +57,6 @@ public class SignUpServlet extends HttpServlet {
 
         String avatarUrl = null;
         Part part = req.getPart("avatar");
-        System.out.println(part == null);
         if (part != null && part.getSize() > 0) {
             try (InputStream is = part.getInputStream()) {
                 byte[] imageBytes = new byte[is.available()];
@@ -70,7 +69,7 @@ public class SignUpServlet extends HttpServlet {
         }
 
         try {
-            userService.registerUser(nickname, login, password, passwordRepeat, avatarUrl, profileDescription);
+            userService.registerUser(nickname, login, password, passwordRepeat, "USER", avatarUrl, profileDescription);
             resp.sendRedirect(req.getContextPath() + "/login");
 
         } catch (IllegalArgumentException e) {

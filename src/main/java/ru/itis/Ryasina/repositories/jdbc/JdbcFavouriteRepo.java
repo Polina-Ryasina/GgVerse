@@ -71,23 +71,6 @@ public class JdbcFavouriteRepo implements FavouriteRepo {
     }
 
     @Override
-    public Favourite findByUserIdAndGameId(int userId, int gameId) throws SQLException {
-        Connection connection = pool.getConnection();
-        Favourite favourite = null;
-        try (PreparedStatement statement = connection.prepareStatement(FIND_BY_USER_AND_GAME_QUERY)) {
-            statement.setInt(1, userId);
-            statement.setInt(2, gameId);
-            ResultSet resultSet = statement.executeQuery();
-            if (resultSet.next()) {
-                favourite = getFavouriteFromRow(resultSet);
-            }
-        } finally {
-            pool.releaseConnection(connection);
-        }
-        return favourite;
-    }
-
-    @Override
     public void create(Favourite favourite) throws SQLException {
         Connection connection = pool.getConnection();
         try (PreparedStatement statement = connection.prepareStatement(INSERT_FAVOURITE_QUERY)) {

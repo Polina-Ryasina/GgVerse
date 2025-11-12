@@ -14,7 +14,7 @@
     <a href="#"
        class="sidebar-btn"
        data-tooltip="Тест"
-       onclick="alert('Разраб — прокрастинатор! Тест пока не реализован'); return false;">
+       onclick="alert('Разраб — прокрастинатор! Тест пока не реализован 🏃‍♂️🎉'); return false;">
         🧠
     </a>
 </div>

@@ -48,15 +48,14 @@
         <div class="review">
             <form id="reviewForm" method="post">
                 <input type="hidden" name="gameId" value="${game.id}"/>
-
-                <label for="rating"><strong>Оценка:</strong></label>
-                <select id="rating" name="rating" required>
-                    <option value="5">5 ★</option>
-                    <option value="4">4 ★</option>
-                    <option value="3">3 ★</option>
-                    <option value="2">2 ★</option>
-                    <option value="1">1 ★</option>
-                </select>
+                <div class="star-rating" data-review-id="new-review">
+                    <span class="star" data-value="1">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="5">★</span>
+                </div>
+                <input type="hidden" name="rating" id="rating-new-review" value="5">
 
                 <label for="reviewText"><strong>Комментарий:</strong></label>
                 <textarea id="reviewText" name="reviewText"></textarea>
@@ -80,12 +79,59 @@
                       avatar="${review.avatar}"
                       contextPath="${pageContext.request.contextPath}"/>
         </c:forEach>
-    </div>
+        <c:if test="${reviewPageCount > 1}">
+        <div class="pagination">
+            <c:set var="window" value="3"/>
+            <c:set var="start" value="${currentReviewPage - 1}"/>
+            <c:set var="end" value="${currentReviewPage + 1}"/>
+            <c:if test="${start < 1}">
+                <c:set var="start" value="1"/>
+            </c:if>
+            <c:if test="${end > reviewPageCount}">
+                <c:set var="end" value="${reviewPageCount}"/>
+            </c:if>
+            <c:url var="prevUrl" value="/game">
+                <c:param name="id" value="${game.id}"/>
+                <c:param name="page" value="${currentReviewPage > 1 ? currentReviewPage - 1 : 1}"/>
+            </c:url>
+            <a href="${prevUrl}">&lt;-</a>
+            <c:if test="${start > 1}">
+                <c:url var="firstUrl" value="/game">
+                    <c:param name="id" value="${game.id}"/>
+                    <c:param name="page" value="1"/>
+                </c:url>
+                <a href="${firstUrl}">1</a>
+                <span>...</span>
+            </c:if>
+            <c:forEach var="i" begin="${start}" end="${end}">
+                <c:url var="pageUrl" value="/game">
+                    <c:param name="id" value="${game.id}"/>
+                    <c:param name="page" value="${i}"/>
+                </c:url>
+                <a href="${pageUrl}" class="${i == currentReviewPage ? 'active' : ''}">${i}</a>
+            </c:forEach>
+            <c:if test="${end < reviewPageCount}">
+                <span>...</span>
+                <c:url var="lastUrl" value="/game">
+                    <c:param name="id" value="${game.id}"/>
+                    <c:param name="page" value="${reviewPageCount}"/>
+                </c:url>
+                <a href="${lastUrl}">${reviewPageCount}</a>
+            </c:if>
+            <c:url var="nextUrl" value="/game">
+                <c:param name="id" value="${game.id}"/>
+                <c:param name="page"
+                         value="${currentReviewPage < reviewPageCount ? currentReviewPage + 1 : reviewPageCount}"/>
+            </c:url>
+            <a href="${nextUrl}">-&gt;</a>
+        </div>
+        </c:if>
 </section>
 
 <script>
     const contextPath = "${pageContext.request.contextPath}";
 </script>
-<script src="<c:url value='/static/js/edit-form-show.js' />"></script>
-<script src="<c:url value='/static/js/delete-review-button.js' />"></script>
-<script src="<c:url value='/static/js/card-buttons-proccessing.js' />"></script>
+<script src="<c:url value='/static/js/review-buttons/edit-form-show.js' />"></script>
+<script src="<c:url value='/static/js/review-buttons/delete-review-button.js' />"></script>
+<script src="<c:url value='/static/js/game-buttons/card-buttons-proccessing.js' />"></script>
+<script src="<c:url value='/static/js/review-buttons/star-rating.js' />"></script>

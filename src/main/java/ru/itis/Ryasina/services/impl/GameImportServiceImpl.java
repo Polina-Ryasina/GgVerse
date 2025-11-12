@@ -50,7 +50,7 @@ public class GameImportServiceImpl implements GameImportService {
         try {
             List<Game> existing = gameRepo.getAllGames();
             if (!existing.isEmpty()) {
-                System.out.println("Игры уже есть в базе, импорт не требуется");
+                System.out.println("Игры уже есть в базе");
                 return;
             }
 
@@ -123,11 +123,10 @@ public class GameImportServiceImpl implements GameImportService {
                     }
                 }
 
-                // Переходим на следующую страницу, если есть
                 url = root.has("next") && !root.get("next").isJsonNull() ? root.get("next").getAsString() : null;
             }
 
-            System.out.println("Импорт всех игр завершен!");
+            System.out.println("Импорт всех игр завершен");
 
         } catch (Exception ex) {
             System.err.println("Ошибка при импорте игр: " + ex.getMessage());

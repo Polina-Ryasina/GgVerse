@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" isELIgnored="false" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags/main-fragments" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <c:set var="pageCss" value="${fn:split('page-styles/main-page.css,page-items/game-card.css,fragments/searchbar.css,fragments/sidebar.css,fragments/usermenu.css,page-styles/game-info.css,page-items/filter-menu.css', ',')}" scope="request"/>

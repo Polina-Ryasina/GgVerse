@@ -1,7 +1,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ page contentType="text/html;charset=UTF-8" %>
 <meta charset="UTF-8">
-<script src="<c:url value='/static/js/file-upload-label.js' />"></script>
+<script src="<c:url value='/static/js/auth/file-upload-label.js' />"></script>
 
 <h2>Регистрация</h2>
 
@@ -26,17 +26,13 @@
 
     <div class="file-upload-wrapper">
         <label class="file-label">
-            <span class="file-name">Выберите файл</span>
+            <span class="file-name">Выберите фото профиля</span>
             <input type="file" name="avatar" accept="image/*">
         </label>
     </div>
 
     <textarea name="profileDescription"
               placeholder="Описание профиля (необязательно)">${param.profileDescription != null ? param.profileDescription : ''}</textarea>
-
-
-
-
 
     <input type="submit" value="Зарегистрироваться"/>
 </form>

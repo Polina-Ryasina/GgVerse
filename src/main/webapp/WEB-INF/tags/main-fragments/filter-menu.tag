@@ -20,7 +20,6 @@
         </c:forEach>
         </div>
 
-
         <h3>Сортировка по дате</h3>
         <select name="releaseSort">
             <option value="">-- Не сортировать --</option>
@@ -38,7 +37,6 @@
         <input type="hidden" name="page" value="1">
         <button type="submit">Применить</button>
         <button type="button" id="clear-filters-btn">Очистить фильтры</button>
-
 
     </form>
 </div>

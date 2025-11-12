@@ -139,9 +139,33 @@ public class JdbcGameRepo implements GameRepo {
     @Override
     public void delete(int id) throws SQLException {
         Connection connection = pool.getConnection();
-        try (PreparedStatement statement = connection.prepareStatement(DELETE_GAME_QUERY)) {
-            statement.setInt(1, id);
-            statement.executeUpdate();
+        try {
+            connection.setAutoCommit(false);
+
+            try (PreparedStatement deleteGenresStmt = connection.prepareStatement(
+                    "DELETE FROM ggverse_db.game_genre WHERE game_id = ?")) {
+                deleteGenresStmt.setInt(1, id);
+                deleteGenresStmt.executeUpdate();
+            }
+
+            try (PreparedStatement deleteGenresStmt = connection.prepareStatement(
+                    "DELETE FROM ggverse_db.reviews WHERE game_id = ?")) {
+                deleteGenresStmt.setInt(1, id);
+                deleteGenresStmt.executeUpdate();
+            }
+
+            try (PreparedStatement deleteGenresStmt = connection.prepareStatement(
+                    "DELETE FROM ggverse_db.favourites WHERE game_id = ?")) {
+                deleteGenresStmt.setInt(1, id);
+                deleteGenresStmt.executeUpdate();
+            }
+
+            try (PreparedStatement statement = connection.prepareStatement(DELETE_GAME_QUERY)) {
+                statement.setInt(1, id);
+                statement.executeUpdate();
+            }
+
+            connection.commit();
         } finally {
             pool.releaseConnection(connection);
         }
@@ -292,8 +316,10 @@ public class JdbcGameRepo implements GameRepo {
             StringBuilder sql = new StringBuilder(BASE_SELECT_GAMES_QUERY);
             List<Object> params = new ArrayList<>();
             boolean whereAdded = false;
+
             if (genres != null && !genres.isEmpty()) {
-                sql.append(JOIN_GENRE_PART)
+                sql.append(" ")
+                        .append(JOIN_GENRE_PART)
                         .append(" WHERE ge.name IN (")
                         .append(String.join(",", genres.stream().map(g -> "?").toList()))
                         .append(") GROUP BY g.id");
@@ -314,9 +340,11 @@ public class JdbcGameRepo implements GameRepo {
             } else if (!whereAdded) {
                 sql.append(" ORDER BY g.release_date DESC");
             }
+
             sql.append(" LIMIT ? OFFSET ?");
             params.add(limit);
             params.add(offset);
+
             try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
                 for (int i = 0; i < params.size(); i++) {
                     Object param = params.get(i);

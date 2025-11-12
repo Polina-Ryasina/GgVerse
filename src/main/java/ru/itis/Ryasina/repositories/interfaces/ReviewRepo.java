@@ -9,7 +9,9 @@ import java.util.List;
 public interface ReviewRepo extends Repo<Review> {
     void updateReview(Review review) throws SQLException;
     List<Review> getReviewsByGameId(int gameId) throws SQLException;
-    List<Review> getReviewsByUserId(int userId) throws SQLException;
     List<ReviewWithUser> getReviewsWithUserByGameId(int gameId) throws SQLException;
     List<ReviewWithUser> getReviewsWithUserByUserId(int userId) throws SQLException;
+    List<ReviewWithUser> getAllReviews() throws SQLException;
+    List<ReviewWithUser> getPagedReviewsWithUserByGameId(int gameId, int limit, int offset) throws SQLException;
+    int countReviewsByGameId(int gameId) throws SQLException;
 }

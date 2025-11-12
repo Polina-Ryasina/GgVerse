@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface UserService {
 
-    void registerUser(String nickname, String login, String password, String passwordRepeat, String avatar, String profileDescription) throws SQLException;
+    void registerUser(String nickname, String login, String password, String passwordRepeat, String role, String avatar, String profileDescription) throws SQLException;
 
     User login(String login, String password) throws SQLException;
 

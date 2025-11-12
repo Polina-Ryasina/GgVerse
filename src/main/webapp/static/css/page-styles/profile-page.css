@@ -17,7 +17,9 @@ body {
     gap: 30px;
 }
 
-.back-btn {
+.back-btn,
+.show-more-games-btn,
+.show-more-reviews-btn {
     background-color: #4b0082;
     border: none;
     color: #fff;
@@ -29,7 +31,8 @@ body {
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
-.back-btn:hover {
+.back-btn:hover,
+.show-more-btn:hover {
     background-color: #310062;
     transform: translateX(-2px);
 }
@@ -41,8 +44,8 @@ body {
 }
 
 .avatar {
-    width: 120px;
-    height: 120px;
+    width: 350px;
+    height: 350px;
     border-radius: 50%;
     object-fit: cover;
     border: 3px solid #4b0082;
@@ -52,21 +55,27 @@ body {
     display: flex;
     flex-direction: column;
     gap: 8px;
+
 }
 
 .user-info h2 {
     margin: 0;
     color: #fff;
     font-family: 'Bebas Neue', sans-serif;
-    font-size: 28px;
+    font-size: 45px;
 }
 
 .user-info p {
     margin: 0;
     color: #ccc;
     font-size: 14px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    max-width: 500px;
 }
 
+.admin-btn,
 .logout-btn {
     margin-top: 10px;
     background-color: #4b0082;
@@ -77,11 +86,14 @@ body {
     cursor: pointer;
     font-family: 'Inter', sans-serif;
     transition: background-color 0.3s ease;
+    font-size: 20px;
 }
 
+.admin-btn:hover,
 .logout-btn:hover {
     background-color: #310062;
 }
+
 
 .favorites-section, .reviews-section {
     display: flex;
@@ -134,9 +146,18 @@ body {
 }
 
 .last-reviews {
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
+    gap: 15px;
 }
 
+.nothing {
+    color: #fff;
+    font-style: italic;
+    font-size: 15px;
+}
 
 .recommendations-section {
     display: flex;

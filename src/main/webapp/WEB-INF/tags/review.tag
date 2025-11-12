@@ -21,7 +21,7 @@
         <div class="review-body">
             <p class="review-header">
                 <c:if test="${showGameName}">
-                    <strong><a href="${contextPath}/game?id=${reviewGameId}">${reviewGameName}</a> • </strong>
+                    <strong><a href="${contextPath}/game?id=${reviewGameId}">${reviewGameName}</a>  • </strong>
                 </c:if>
 
                 <c:choose>
@@ -29,7 +29,7 @@
                         <strong><a href="${contextPath}/profile?id=${reviewUserId}">${reviewNickname}</a>  • </strong>
                     </c:when>
                     <c:otherwise>
-                        <strong>${reviewNickname} • </strong>
+                        <strong>${reviewNickname}  • </strong>
                     </c:otherwise>
                 </c:choose>
                 <span class="rating">${reviewRating}★</span>
@@ -42,13 +42,14 @@
                   id="form-${reviewId}" style="display:none;">
                 <input type="hidden" name="id" value="${reviewId}"/>
                 <label for="rating-${reviewId}"></label>
-                <select id="rating-${reviewId}" name="rating" required>
-                    <option value="5" ${reviewRating == 5 ? 'selected' : ''}>5 ★</option>
-                    <option value="4" ${reviewRating == 4 ? 'selected' : ''}>4 ★</option>
-                    <option value="3" ${reviewRating == 3 ? 'selected' : ''}>3 ★</option>
-                    <option value="2" ${reviewRating == 2 ? 'selected' : ''}>2 ★</option>
-                    <option value="1" ${reviewRating == 1 ? 'selected' : ''}>1 ★</option>
-                </select>
+                <div class="star-rating" data-review-id="${reviewId}">
+                    <span class="star" data-value="1">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="5">★</span>
+                </div>
+                <input type="hidden" name="rating" id="rating-${reviewId}" value="${reviewRating}">
                 <textarea name="reviewText">${reviewText}</textarea>
                 <div class="edit-form-buttons">
                     <button type="submit">Сохранить</button>
